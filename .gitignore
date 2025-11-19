@@ -1,2 +1,5 @@
 pyvenv.cfg
-env/
+lib/
+bin/
+include/
+__pycache__/
