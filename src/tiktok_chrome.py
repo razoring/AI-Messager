@@ -4,7 +4,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.action_chains import ActionChains
-from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
+from selenium.common.exceptions import StaleElementReferenceException, TimeoutException, NoSuchElementException, ElementNotInteractableException
 from time import sleep
 import logging
 import os
@@ -172,7 +172,7 @@ class Session:
         options.add_argument("--disable-default-apps")
         options.add_argument("--disable-notifications")
         options.add_argument("--disable-site-isolation-trials")
-        if self.debug:
+        if not self.debug:
             options.add_argument("--headless=new")
             options.add_argument("--headless")
 
