@@ -504,30 +504,11 @@ class Session:
                         sleep(0.5)
                     except (NoSuchElementException, TimeoutException, ElementNotInteractableException):
                         msg_text = chat.text.strip()
-                    if msg_text: newly_scraped_messages.append({"sender": sender, "message": msg_text})
+                    if msg_text: newly_scraped_messages.append({"Sender": sender, "message": msg_text, "timestamp": scrape_timestamp})
                 except StaleElementReferenceException: continue
         except WaitException: return "No messages found"
         except Exception as e: return "Error during scraping"
-        output_dir = os.path.join(self.user_data_path, username)
-        os.makedirs(output_dir, exist_ok=True)
-        output_path = os.path.join(output_dir, "dm.json")
-        existing_messages = []
-        if os.path.exists(output_path):
-            try:
-                with open(output_path, 'r', encoding='utf-8') as f:
-                    existing_messages = json.load(f)
-            except (json.JSONDecodeError, FileNotFoundError): existing_messages = []
-        existing_message_identifiers = {(msg.get('sender', ''), msg.get('message', '')) for msg in existing_messages}
-        unique_new_messages = []
-        for new_msg in newly_scraped_messages:
-            identifier = (new_msg.get('sender', ''), new_msg.get('message', ''))
-            if identifier not in existing_message_identifiers:
-                new_msg['scraped_at'] = scrape_timestamp
-                unique_new_messages.append(new_msg)
-        if not unique_new_messages: return "Update complete: No new messages"
-        final_messages = unique_new_messages + existing_messages
-        with open(output_path, "w", encoding="utf-8") as f: json.dump(final_messages, f, ensure_ascii=False, indent=4)
-        return "Update complete"
+        return newly_scraped_messages
         
     @ensure_logged
     def start_for_check(self):
