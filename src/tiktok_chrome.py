@@ -143,6 +143,7 @@ class Session:
         self.username = username
         self.password = password
         self.token = token
+        self.debug = debug
         self.is_logged = False
         self.proxy = proxy
     

@@ -9,3 +9,7 @@ profiles/
 log/
 src/.env
 src/__pycache__
+src/receipients/
+msedgedriver
+profiles/
+log/
