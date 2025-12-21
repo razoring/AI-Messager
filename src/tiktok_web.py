@@ -171,7 +171,9 @@ class Session:
         options.add_argument("--disable-default-apps")
         options.add_argument("--disable-notifications")
         options.add_argument("--disable-site-isolation-trials")
-        #options.add_argument("--headless=new")
+        if self.debug:
+            options.add_argument("--headless=new")
+            options.add_argument("--headless")
 
         if self.proxy:
             options.add_argument(f"--proxy-server={self.proxy}")

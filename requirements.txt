@@ -1,0 +1,3 @@
+pyotp
+dotenv
+undetected-chromedriver

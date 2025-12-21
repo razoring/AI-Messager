@@ -7,3 +7,5 @@ __pycache__/
 .env
 profiles/
 log/
+src/.env
+src/__pycache__
