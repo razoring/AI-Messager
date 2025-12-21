@@ -460,11 +460,12 @@ class Session:
         except:
             self.logger.exception("Couldn't send message")
             return False
+        
     @ensure_logged
-    def scrape_dm(self, username, limit=5):
-        scrape_timestamp = datetime.now().isoformat()
+    def scrape_dm(self, username, passby):
+        scrape_timestamp = datetime.now().strftime("%Y-%m-%d %H")
         self.driver.get(f"https://www.tiktok.com/@{username}")
-        sleep(1.5)
+        sleep(2)
         if self.__is_element_present(LOCATORS['PROFILE_profile_not_found'], 0): return "Profile not found"
         self.__wait(LOCATORS['PROFILE_user-more_3_dots'], 10)
         page_source = self.driver.page_source
@@ -496,7 +497,7 @@ class Session:
                         self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", video_elem)
                         sleep(0.5)
                         video_elem.click()
-                        sleep(1.2)
+                        sleep(5)
                         link_elem = self.__wait('//a[contains(@href, "/video/")]', 5)
                         msg_text = link_elem.get_attribute('href')
                         close_button = self.__wait('//button[@aria-label="Close"]', 5)

@@ -1,5 +1,5 @@
 from TikTalkerClass import TikTalker
 
-tt = TikTalker("./.env")
-session = tt.Helper()
-
+#TikTalker(setup=True)
+tt = TikTalker(setup=True)
+tt.message("razoring")

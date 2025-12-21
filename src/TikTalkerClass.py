@@ -1,17 +1,41 @@
 import os
+from pathlib import Path
+from threading import Thread
 from TikTokWrapper import Session
 from dotenv import load_dotenv
 
 class TikTalker():
-    DATA = "./ReceipientData" or os.mkdir("./ReceipientData")
+    def __init__(self, env="./.env", setup=False):
+        self.RDATA_PATH = Path("./ReceipientData/") 
+        self.RDATA_PATH.mkdir(exist_ok=True) 
+        self.TTDATA_PATH = "./TikTalkerData.txt" 
 
-    def __init__(self, env):
         load_dotenv(dotenv_path=env)
-        self.username:str = os.getenv("TIKTOK_USERNAME")
-        self.password:str = os.getenv("TIKTOK_PASSWORD")
-        self.browser:str = os.getenv("BROWSER_EXECUTABLE") #support for chrome/edge (preferrably use edge)
-        self.driver:str = os.getenv("BROWSER_DRIVER")
+        self.username: str = os.getenv("TIKTOK_USERNAME")
+        self.password: str = os.getenv("TIKTOK_PASSWORD")
+        self.browser: str = os.getenv("BROWSER_EXECUTABLE")
+        self.driver: str = os.getenv("BROWSER_DRIVER")
 
-    def Helper(self):
-        session = Session(profile_name="TikTalker", username=self.username,password=self.password, debug=False, browser_executable_path=self.browser)
-        return session
+        self.session = Session(profile_name="TikTalker", username=self.username, password=self.password, debug=setup, browser_executable_path=self.browser)
+        self.sessions = []
+
+    def message(self, *usernames):
+        queuedMessages = {}
+        while True:
+            for user in usernames:
+                queuedMessages[user] = queuedMessages.get(user) if user in queuedMessages else None
+                messages = self.session.scrape_dm(username=user,passby=queuedMessages.get(user))
+                if isinstance(messages, list):
+                    user_file_path = self.RDATA_PATH / f"{user}.txt"
+                    
+                    try:
+                        with open(user_file_path, "r", encoding="utf-8") as file:
+                            existing_content = file.read()
+                    except FileNotFoundError:
+                        existing_content = "Read this header thoroughly. Imagine you and a friend are speaking on tiktok. You are the 'Recipient' in the following conversation log. Your friend is the 'User.' Imagine you were responding to your friend. What would you say? Respond with just the message."
+                    with open(user_file_path, "a", encoding="utf-8") as file:
+                        for m in messages:
+                            message_text = m.get("message")
+                            if message_text not in existing_content:
+                                line_to_write = f"[{m.get('timestamp')}] {m.get('sender')}: {message_text}\n"
+                                file.write(line_to_write)
