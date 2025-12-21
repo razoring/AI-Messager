@@ -460,7 +460,75 @@ class Session:
         except:
             self.logger.exception("Couldn't send message")
             return False
-
+    @ensure_logged
+    def scrape_dm(self, username, limit=5):
+        scrape_timestamp = datetime.now().isoformat()
+        self.driver.get(f"https://www.tiktok.com/@{username}")
+        sleep(1.5)
+        if self.__is_element_present(LOCATORS['PROFILE_profile_not_found'], 0): return "Profile not found"
+        self.__wait(LOCATORS['PROFILE_user-more_3_dots'], 10)
+        page_source = self.driver.page_source
+        user_id_match = re.search(r'(?<="userInfo":\{"user":\{"id":")\d{1,30}', page_source)
+        user_id = user_id_match.group(0) if user_id_match else None
+        if not user_id: return "User ID not found"
+        dm_url = f"https://www.tiktok.com/messages?lang=en&u={user_id}"
+        if self.is_business: dm_url = f"https://www.tiktok.com/messages?allow_label=true&lang=en&scene=business&u={user_id}"
+        self.driver.get(dm_url)
+        try: self.__wait('//p[@data-e2e="chat-uniqueid"]', 60)
+        except WaitException: return "DM input not found"
+        newly_scraped_messages = []
+        try:
+            self.__wait(LOCATORS['DM_previous_msg'], 10)
+            chat_items = self.driver.find_elements(By.XPATH, LOCATORS['DM_previous_msg'])
+            for chat in reversed(chat_items):
+                try:
+                    sender = "Unknown"
+                    msg_text = ""
+                    try:
+                        sender_link_element = chat.find_element(By.XPATH, './/a[contains(@href, "/@")]')
+                        href = sender_link_element.get_attribute('href')
+                        sender_username = href.split('/@')[-1].strip('/')
+                        if sender_username == self.username: sender = "User"
+                        else: sender = "Recipient"
+                    except NoSuchElementException: continue
+                    try:
+                        video_elem = chat.find_element(By.XPATH, './/*[contains(@class, "DivVideoContainer")]')
+                        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", video_elem)
+                        sleep(0.5)
+                        video_elem.click()
+                        sleep(1.2)
+                        link_elem = self.__wait('//a[contains(@href, "/video/")]', 5)
+                        msg_text = link_elem.get_attribute('href')
+                        close_button = self.__wait('//button[@aria-label="Close"]', 5)
+                        self.driver.execute_script("arguments[0].click();", close_button)
+                        sleep(0.5)
+                    except (NoSuchElementException, TimeoutException, ElementNotInteractableException):
+                        msg_text = chat.text.strip()
+                    if msg_text: newly_scraped_messages.append({"sender": sender, "message": msg_text})
+                except StaleElementReferenceException: continue
+        except WaitException: return "No messages found"
+        except Exception as e: return "Error during scraping"
+        output_dir = os.path.join(self.user_data_path, username)
+        os.makedirs(output_dir, exist_ok=True)
+        output_path = os.path.join(output_dir, "dm.json")
+        existing_messages = []
+        if os.path.exists(output_path):
+            try:
+                with open(output_path, 'r', encoding='utf-8') as f:
+                    existing_messages = json.load(f)
+            except (json.JSONDecodeError, FileNotFoundError): existing_messages = []
+        existing_message_identifiers = {(msg.get('sender', ''), msg.get('message', '')) for msg in existing_messages}
+        unique_new_messages = []
+        for new_msg in newly_scraped_messages:
+            identifier = (new_msg.get('sender', ''), new_msg.get('message', ''))
+            if identifier not in existing_message_identifiers:
+                new_msg['scraped_at'] = scrape_timestamp
+                unique_new_messages.append(new_msg)
+        if not unique_new_messages: return "Update complete: No new messages"
+        final_messages = unique_new_messages + existing_messages
+        with open(output_path, "w", encoding="utf-8") as f: json.dump(final_messages, f, ensure_ascii=False, indent=4)
+        return "Update complete"
+        
     @ensure_logged
     def start_for_check(self):
         pass
