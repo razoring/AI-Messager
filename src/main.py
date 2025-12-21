@@ -1,3 +1,5 @@
-import TikTalker
+from TikTalkerClass import TikTalker
 
-tt = TikTalker("src/.env")
+tt = TikTalker("./.env")
+session = tt.Helper()
+

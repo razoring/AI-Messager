@@ -2,11 +2,11 @@ import os
 from TikTokWrapper import Session
 from dotenv import load_dotenv
 
-class TikTalk:
-    DATA = "src/ReceipientData" or os.mkdir("src/ReceipientData")
+class TikTalker():
+    DATA = "./ReceipientData" or os.mkdir("./ReceipientData")
 
-    def __init__(self,envPath):
-        load_dotenv(dotenv_path=envPath)
+    def __init__(self, env):
+        load_dotenv(dotenv_path=env)
         self.username:str = os.getenv("TIKTOK_USERNAME")
         self.password:str = os.getenv("TIKTOK_PASSWORD")
         self.browser:str = os.getenv("BROWSER_EXECUTABLE") #support for chrome/edge (preferrably use edge)
