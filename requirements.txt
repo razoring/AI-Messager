@@ -2,3 +2,4 @@ pyotp
 dotenv
 undetected-chromedriver
 selenium-stealth
+setuptools

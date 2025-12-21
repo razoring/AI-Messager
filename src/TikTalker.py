@@ -5,8 +5,8 @@ from dotenv import load_dotenv
 class TikTalk:
     DATA = "src/ReceipientData" or os.mkdir("src/ReceipientData")
 
-    def __init__(self):
-        load_dotenv()
+    def __init__(self,envPath):
+        load_dotenv(dotenv_path=envPath)
         self.username:str = os.getenv("TIKTOK_USERNAME")
         self.password:str = os.getenv("TIKTOK_PASSWORD")
         self.browser:str = os.getenv("BROWSER_EXECUTABLE") #support for chrome/edge (preferrably use edge)
