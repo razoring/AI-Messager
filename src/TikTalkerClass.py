@@ -1,4 +1,5 @@
 import os
+from CopilotAI import CopilotClient
 from pathlib import Path
 from threading import Thread
 from TikTokWrapper import Session
@@ -20,6 +21,7 @@ class TikTalker():
 
         self.session = Session(profile_name="TikTalker", username=self.username, password=self.password, debug=setup, browser_executable_path=self.browser)
         self.sessions = []
+        self.ai = CopilotClient('app')
 
     def message(self, *usernames):
         queuedMessages = {}
@@ -28,16 +30,20 @@ class TikTalker():
                 queuedMessages[user] = queuedMessages.get(user) if user in queuedMessages else None
                 messages = self.session.scrape_dm(username=user,passby=queuedMessages.get(user))
                 if isinstance(messages, list):
+                    messages[user] = None
                     user_file_path = self.RDATA_PATH / f"{user}.txt"
                     
                     try:
                         with open(user_file_path, "r", encoding="utf-8") as file:
-                            existing_content = file.read()
+                            existing = file.read()
                     except FileNotFoundError:
-                        existing_content = prompt
+                        existing = prompt
                     with open(user_file_path, "a", encoding="utf-8") as file:
                         for m in messages:
                             message_text = m.get("message")
-                            if message_text not in existing_content:
-                                line_to_write = f"[{m.get('timestamp')}] {m.get('sender')}: {message_text}\n"
-                                file.write(line_to_write)
+                            if message_text not in existing:
+                                lines = f"[{m.get('timestamp')}] {m.get('sender')}: {message_text}\n"
+                                file.write(lines)
+                                messages = [{"role": "user", "content": file.read()}]
+                                result = self.ai.create_chat("gpt-4o-mini", messages)
+                                queuedMessages[user] = result

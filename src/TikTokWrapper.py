@@ -505,6 +505,7 @@ class Session:
                         sleep(0.5)
                     except (NoSuchElementException, TimeoutException, ElementNotInteractableException):
                         msg_text = chat.text.strip()
+                    if type(passby) != None: self.__send_in_chat(passby)
                     if msg_text: newly_scraped_messages.append({"sender": sender, "message": msg_text, "timestamp": scrape_timestamp})
                 except StaleElementReferenceException: continue
         except WaitException: return "No messages found"
