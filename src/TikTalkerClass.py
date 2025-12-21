@@ -4,6 +4,8 @@ from threading import Thread
 from TikTokWrapper import Session
 from dotenv import load_dotenv
 
+prompt = "Read this header thoroughly. Imagine you and a friend are speaking on tiktok. You are the 'Recipient' in the following conversation log. Your friend is the 'User.' Imagine you were responding to your friend. What would you say? Respond with just the message. If a message is presented saying the message type is not supported, ask the User to describe what it is. Do respond with quotation marks around your message. try to match the personality of 'Recipient.' Do not ever mention 'User' or 'Recipient.' The following is an imaginary conversation with your friend: "
+
 class TikTalker():
     def __init__(self, env="./.env", setup=False):
         self.RDATA_PATH = Path("./ReceipientData/") 
@@ -32,7 +34,7 @@ class TikTalker():
                         with open(user_file_path, "r", encoding="utf-8") as file:
                             existing_content = file.read()
                     except FileNotFoundError:
-                        existing_content = "Read this header thoroughly. Imagine you and a friend are speaking on tiktok. You are the 'Recipient' in the following conversation log. Your friend is the 'User.' Imagine you were responding to your friend. What would you say? Respond with just the message."
+                        existing_content = prompt
                     with open(user_file_path, "a", encoding="utf-8") as file:
                         for m in messages:
                             message_text = m.get("message")
