@@ -504,7 +504,7 @@ class Session:
                         sleep(0.5)
                     except (NoSuchElementException, TimeoutException, ElementNotInteractableException):
                         msg_text = chat.text.strip()
-                    if msg_text: newly_scraped_messages.append({"Sender": sender, "message": msg_text, "timestamp": scrape_timestamp})
+                    if msg_text: newly_scraped_messages.append({"sender": sender, "message": msg_text, "timestamp": scrape_timestamp})
                 except StaleElementReferenceException: continue
         except WaitException: return "No messages found"
         except Exception as e: return "Error during scraping"
